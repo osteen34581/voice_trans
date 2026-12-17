@@ -18,9 +18,11 @@ interface LandingPageProps {
 }
 
 type LegalModalKind = 'privacy' | 'terms' | 'about' | 'contact' | null;
+type DemoStep = 'transcript' | 'notes' | 'quiz';
 
 export function LandingPage({ systemSettings, onOpenAuth }: LandingPageProps) {
   const [modal, setModal] = useState<LegalModalKind>(null);
+  const [demoStep, setDemoStep] = useState<DemoStep>('transcript');
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F8FAFC]">
@@ -273,6 +275,129 @@ export function LandingPage({ systemSettings, onOpenAuth }: LandingPageProps) {
               <p className="text-slate-600 dark:text-slate-300">
                 From lecture hall recording to examination-ready revision in three clear stages.
               </p>
+            </div>
+
+            <div className="mb-12 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-6 sm:p-8">
+              <div className="flex flex-wrap items-start justify-between gap-4 mb-7">
+                <div className="space-y-2">
+                  <p className="text-xs font-mono font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+                    Sample walkthrough
+                  </p>
+                  <h3 className="font-display text-2xl font-bold">
+                    See a lecture become study-ready.
+                  </h3>
+                </div>
+                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 dark:border-emerald-900 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  Interactive preview · No account needed
+                </span>
+              </div>
+
+              <div className="grid lg:grid-cols-12 gap-6">
+                <div
+                  role="group"
+                  aria-label="Sample study workflow"
+                  className="lg:col-span-4 flex flex-col gap-2"
+                >
+                  {([
+                    ['transcript', '01', 'Lecture transcript'],
+                    ['notes', '02', 'Structured notes'],
+                    ['quiz', '03', 'Revision question'],
+                  ] as const).map(([step, number, label]) => (
+                    <button
+                      key={step}
+                      id={`sample-step-${step}`}
+                      type="button"
+                      aria-pressed={demoStep === step}
+                      aria-controls="sample-workflow-panel"
+                      onClick={() => setDemoStep(step)}
+                      className={`flex items-center gap-3 rounded-xl border p-4 text-left text-sm font-semibold transition-colors cursor-pointer ${
+                        demoStep === step
+                          ? 'border-emerald-700 bg-white text-emerald-800 dark:border-emerald-500 dark:bg-slate-950 dark:text-emerald-300'
+                          : 'border-transparent text-slate-600 hover:border-slate-300 hover:bg-white dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-950'
+                      }`}
+                    >
+                      <span className="font-mono text-xs text-slate-400">{number}</span>
+                      {label}
+                      <ArrowRight className="ml-auto h-4 w-4" />
+                    </button>
+                  ))}
+                  <p className="px-1 pt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                    Explore example content from a biology lecture. This preview is illustrative;
+                    it does not use or store your recordings.
+                  </p>
+                </div>
+
+                <div
+                  id="sample-workflow-panel"
+                  role="region"
+                  aria-labelledby={`sample-step-${demoStep}`}
+                  tabIndex={0}
+                  className="lg:col-span-8 min-h-64 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-5 sm:p-7"
+                >
+                  {demoStep === 'transcript' && (
+                    <div className="space-y-5">
+                      <div className="flex items-center gap-3">
+                        <span className="rounded-lg bg-emerald-50 dark:bg-emerald-950 p-2 text-emerald-700 dark:text-emerald-400">
+                          <Mic className="h-5 w-5" />
+                        </span>
+                        <div>
+                          <p className="text-xs font-mono text-slate-500 dark:text-slate-400">TRANSCRIPT PREVIEW</p>
+                          <h4 className="font-display text-lg font-semibold">Introduction to Photosynthesis</h4>
+                        </div>
+                      </div>
+                      <div className="space-y-3 border-l-2 border-emerald-500 pl-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                        <p><span className="mr-3 font-mono text-xs text-slate-400">00:14</span>Photosynthesis is the process plants use to convert light energy into chemical energy.</p>
+                        <p><span className="mr-3 font-mono text-xs text-slate-400">00:28</span>In the chloroplast, chlorophyll absorbs light, which helps convert carbon dioxide and water into glucose and oxygen.</p>
+                      </div>
+                    </div>
+                  )}
+                  {demoStep === 'notes' && (
+                    <div className="space-y-5">
+                      <div className="flex items-center gap-3">
+                        <span className="rounded-lg bg-emerald-50 dark:bg-emerald-950 p-2 text-emerald-700 dark:text-emerald-400">
+                          <FileText className="h-5 w-5" />
+                        </span>
+                        <div>
+                          <p className="text-xs font-mono text-slate-500 dark:text-slate-400">GENERATED STUDY NOTES</p>
+                          <h4 className="font-display text-lg font-semibold">Photosynthesis: key ideas</h4>
+                        </div>
+                      </div>
+                      <div className="space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                        <p><strong>Definition:</strong> Conversion of light energy into chemical energy stored in glucose.</p>
+                        <p><strong>Where it happens:</strong> Chloroplasts; chlorophyll captures light energy.</p>
+                        <p><strong>Inputs:</strong> Carbon dioxide + water + light. <strong>Outputs:</strong> Glucose + oxygen.</p>
+                      </div>
+                    </div>
+                  )}
+                  {demoStep === 'quiz' && (
+                    <div className="space-y-5">
+                      <div className="flex items-center gap-3">
+                        <span className="rounded-lg bg-emerald-50 dark:bg-emerald-950 p-2 text-emerald-700 dark:text-emerald-400">
+                          <BookOpen className="h-5 w-5" />
+                        </span>
+                        <div>
+                          <p className="text-xs font-mono text-slate-500 dark:text-slate-400">QUICK REVISION CHECK</p>
+                          <h4 className="font-display text-lg font-semibold">What is chlorophyll's role?</h4>
+                        </div>
+                      </div>
+                      <div className="space-y-2 text-sm">
+                        <p className="rounded-lg border border-slate-200 dark:border-slate-700 p-3 text-slate-600 dark:text-slate-300">A. It releases glucose from the roots.</p>
+                        <p className="rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950 p-3 font-medium text-emerald-900 dark:text-emerald-200">B. It absorbs light energy for photosynthesis.</p>
+                        <p className="rounded-lg border border-slate-200 dark:border-slate-700 p-3 text-slate-600 dark:text-slate-300">C. It converts oxygen into carbon dioxide.</p>
+                      </div>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuth('register')}
+                    className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300 cursor-pointer"
+                  >
+                    Create a free account to try it with your lectures
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div className="grid md:grid-cols-3 gap-8">
